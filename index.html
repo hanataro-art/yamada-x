@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#113f39">
 <meta name="author-score" content="69">
+<meta name="author-result" content="2132437437276405765">
 <title>ガリ勉山田のXプロフ最適化（？）講座</title>
 <meta name="description" content="全7問であなたらしいXの自己紹介を3案作成。山田の独自アルゴリズムで100点満点の採点！ 160文字以内で、そのままコピーできます。">
 <!-- 公開前に https://YOUR-NAME.github.io/YOUR-REPO/ を実際の公開URL（末尾 / 付き）に一括置換。 -->
@@ -1202,11 +1203,12 @@ function selectNotes(r,old){
 // 自分の回答や任意パラメーターはシェアURLに入れない。
 const authorHandle='Hanataro_Art';
 const validID=id=>/^\d{15,20}$/.test(id||'');
-function postID(){const id=new URLSearchParams(location.search).get('post');return validID(id)?id:''}
+function fixedResult(){const id=$('meta[name="author-result"]').content;return validID(id)?id:''}
+function postID(){if(fixedResult())return fixedResult();const id=new URLSearchParams(location.search).get('post');return validID(id)?id:''}
 function publicURL(){
  const base=location.protocol==='https:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)?location.origin+location.pathname.replace(/index\.html$/i,''):$('[property="og:url"]').content;
  if(!base.startsWith('https://')||base.includes('YOUR-NAME'))return '';
- return base+(postID()?'?post='+postID():'')
+ return base+(!fixedResult()&&postID()?'?post='+postID():'')
 }
 let postDraft='';
 $('#copyPost').onclick=async()=>{
@@ -1224,7 +1226,9 @@ function sharing(r){
  const own=$('meta[name="author-score"]').content,id=postID(),real=own!==''&&/^\d{1,3}$/.test(own)&&Number(own)<=100;
  const diff=r.total-Number(own);
  const line=!real?'作者の答案も預かっているぞ。':diff>=30?'作者には君の存在を伏せておこう。ゲームを消しかねん。':diff>0?'作者より上だ。本人は山田のアルゴリズムを疑っている。':diff===0?'作者と同点だ。カンニングの疑いで二人とも残れ。':'作者が今、ちょっと元気になったぞ。';
- $('#versus').hidden=!id;$('#comment').textContent=line;
+ $('#versus').hidden=!real&&!id;$('#author').hidden=!id;
+ $('#versus small').textContent=real?'作者 '+own+'点 ／ あなた '+r.total+'点':'山田の余談';
+ $('#comment').textContent=line;
  if(id)$('#author').href='https://x.com/'+authorHandle+'/status/'+id;else $('#author').removeAttribute('href');
  const link=publicURL();
  const text='山田の命名「'+alias+'」\nプロフ診断 '+r.total+'点（'+r.rank+'ランク）\n山田の講評「'+activeMark+'」';
